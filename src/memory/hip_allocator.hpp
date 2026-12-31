@@ -38,6 +38,7 @@
 #include <hip/hip_runtime_api.h>
 
 #include <cstdlib>
+#include <cstring>
 #include <limits>
 
 // `hipDeviceMallocUncached` was introduced at ROCm 5.5
@@ -54,6 +55,26 @@
 #endif
 
 namespace rocshmem {
+
+inline bool is_gfx946_device() {
+  int device_id = 0;
+  if (hipGetDevice(&device_id) != hipSuccess) {
+    return false;
+  }
+  hipDeviceProp_t prop{};
+  if (hipGetDeviceProperties(&prop, device_id) != hipSuccess) {
+    return false;
+  }
+  return std::strstr(prop.gcnArchName, "gfx946") != nullptr;
+}
+
+inline hipError_t hip_malloc_uncached(void** ptr, size_t size) {
+#ifdef HIP_SUPPORTS_MALLOC_UNCACHED
+  return hipExtMallocWithFlags(ptr, size, hipDeviceMallocUncached);
+#else
+  return hipMalloc(ptr, size);
+#endif
+}
 
 class HIPAllocator : public MemoryAllocator {
  public:
@@ -116,9 +137,10 @@ private:
 #if defined(HIP_VERSION_PATCH) && (HIP_VERSION_PATCH >= 25521)
    if (is_xdp_enabled()) {
      return hipDeviceMallocUncachedXdp;
-   } else {
-     return hipDeviceMallocFinegrained;
    }
+#endif
+#ifdef HIP_SUPPORTS_MALLOC_UNCACHED
+   return hipDeviceMallocUncached;
 #else
    return hipDeviceMallocFinegrained;
 #endif
@@ -177,11 +199,12 @@ private:
 #if defined(HIP_VERSION_PATCH) && (HIP_VERSION_PATCH >= 25521)
     if (is_hdp_disabled()) {
       return hipDeviceMallocUncachedXdp;
-    } else {
-      return hipDeviceMallocFinegrained;
     }
+#endif
+#ifdef HIP_SUPPORTS_MALLOC_UNCACHED
+    return hipDeviceMallocUncached;
 #else
-   return hipDeviceMallocFinegrained;
+    return hipDeviceMallocFinegrained;
 #endif
   }
 

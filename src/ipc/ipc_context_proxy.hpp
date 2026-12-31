@@ -88,7 +88,7 @@ class IPCDefaultContextProxy {
   bool constructed_{false};
 };
 
-using IPCDefaultContextProxyT = IPCDefaultContextProxy<HIPAllocator>;
+using IPCDefaultContextProxyT = IPCDefaultContextProxy<HIPDefaultFinegrainedAllocator>;
 
 }  // namespace rocshmem
 

@@ -181,7 +181,7 @@ int IPCBackend::backend_can_run(MPI_Comm comm, TcpBootstrap* bootstrap) {
 }
 
 void IPCBackend::setup_ctxs() {
-  CHECK_HIP(hipMalloc(&ctx_array, sizeof(IPCContext) * envvar::max_num_contexts));
+  CHECK_HIP(hip_malloc_uncached(reinterpret_cast<void**>(&ctx_array), sizeof(IPCContext) * envvar::max_num_contexts));
   // 0th context is default context
   for (size_t i = 0; i < envvar::max_num_contexts; i++) {
     new (&ctx_array[i]) IPCContext(this, i + 1);

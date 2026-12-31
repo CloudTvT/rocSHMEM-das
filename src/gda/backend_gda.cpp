@@ -177,7 +177,7 @@ void GDABackend::setup_ctxs() {
   setup_host_ctx();
   setup_default_ctx();
 
-  CHECK_HIP(hipMalloc(&ctx_array, sizeof(GDAContext) * envvar::max_num_contexts));
+  CHECK_HIP(hip_malloc_uncached(reinterpret_cast<void**>(&ctx_array), sizeof(GDAContext) * envvar::max_num_contexts));
   // 0th context is default context
   for (size_t i = 0; i < envvar::max_num_contexts; i++) {
     new (&ctx_array[i]) GDAContext(this, i + 1, gda_provider);
@@ -1046,7 +1046,7 @@ void GDABackend::setup_gpu_qps() {
   qp_objs_count    = total_num_qps;
   qp_objs_mem_size = sizeof(QueuePair) * qp_objs_count;
 
-  CHECK_HIP(hipMalloc(&gpu_qps, qp_objs_mem_size));
+  CHECK_HIP(hip_malloc_uncached(reinterpret_cast<void**>(&gpu_qps), qp_objs_mem_size));
 
   host_qps = (QueuePair*) malloc(qp_objs_mem_size);
   CHECK_NNULL(host_qps, "malloc (host_qps)");

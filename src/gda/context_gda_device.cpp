@@ -48,7 +48,7 @@ __host__ GDAContext::GDAContext(Backend *b, unsigned int ctx_id, int gda_provide
   num_qps_per_pe = ctx_id ? num_qps_per_pe_usr_ctx : num_qps_per_pe_default_ctx;
   num_qps = num_qps_per_pe * num_pes;
 
-  CHECK_HIP(hipMalloc(&qps, sizeof(QueuePair) * num_qps));
+  CHECK_HIP(hip_malloc_uncached(reinterpret_cast<void**>(&qps), sizeof(QueuePair) * num_qps));
   CHECK_HIP(hipMemset(qps, 0, sizeof(QueuePair) * num_qps));
 
   // Calculate offset into the backend's GPU QP array

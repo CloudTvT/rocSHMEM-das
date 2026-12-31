@@ -26,6 +26,7 @@
 
 #include "backend_type.hpp"
 #include "context_incl.hpp"
+#include "memory/hip_allocator.hpp"
 
 #if defined(USE_GDA)
 #include "gda/backend_gda.hpp"
@@ -80,7 +81,7 @@ void Backend::init(void) {
   /*
    * Initialize 'print_lock' global and copy to the device memory space.
    */
-  CHECK_HIP(hipMalloc(&print_lock, sizeof(*print_lock)));
+  CHECK_HIP(hip_malloc_uncached(reinterpret_cast<void**>(&print_lock), sizeof(*print_lock)));
   *print_lock = 0;
 
   int* print_lock_addr{nullptr};

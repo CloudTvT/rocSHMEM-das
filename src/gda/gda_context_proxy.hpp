@@ -96,7 +96,7 @@ class GDADefaultContextProxy {
   bool constructed_{false};
 };
 
-using GDADefaultContextProxyT = GDADefaultContextProxy<HIPAllocator>;
+using GDADefaultContextProxyT = GDADefaultContextProxy<HIPDefaultFinegrainedAllocator>;
 
 }  // namespace rocshmem
 

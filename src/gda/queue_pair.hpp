@@ -557,10 +557,10 @@ class QueuePair {
 
   static constexpr uint32_t FETCHING_ATOMIC_CNT{1024};
   static_assert(FETCHING_ATOMIC_CNT % WF_SIZE == 0);
-  using FreeListT = FreeList<uint64_t*, HIPAllocator>;
+  using FreeListT = FreeList<uint64_t*, HIPDefaultFinegrainedAllocator>;
   FreeListT* fetching_atomic_freelist{nullptr};
 
-  HIPAllocator allocator{};
+  HIPDefaultFinegrainedAllocator allocator{};
   uint32_t* gpuHdpReg = nullptr;
 
   uint8_t gda_op_rdma_write;
